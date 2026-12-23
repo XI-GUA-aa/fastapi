@@ -1,24 +1,23 @@
 from fastapi import FastAPI
-from app.core.logger import logger
 from app.core.config import settings
-from app.schemas.comomn import ajax_success, ajax_error
-from app.schemas.login import LoginBody
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
-from app.core.config import Settings
-
-from app.routers import index
+from app.core.exception_handler import register_exception_handlers
+from app.routers import index, login
 
 # 创建fastapi应用实例(整个后端就靠它干活)
 app = FastAPI(title="FastAPI权限系统",
               docs_url="/docs",
               redoc_url="/redoc")
 
+# 注册全局异常处理器
+register_exception_handlers(app)
 
-#注册路由
+# 注册路由(以后每写一个路由文件, 就在这里注册一次)
 app.include_router(index.router)
+app.include_router(login.router)
 
 # 跨域配置
 # 这个配置就是告诉浏览器: "允许外部网站访问我"
@@ -37,11 +36,8 @@ app.add_middleware(
     max_age=1800,
 )
 
-
+# 静态资源挂载
 # 比如访问 /profile/logo.png => 读取 ./file/logo.png
 profile_dir = Path(settings.fast_profile)
-if not profile_dir.is_absolute():
-    profile_dir = Path(__file__).resolve().parent.parent / profile_dir
-profile_dir = profile_dir.resolve()
 profile_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/profile", StaticFiles(directory=profile_dir), name="profile")

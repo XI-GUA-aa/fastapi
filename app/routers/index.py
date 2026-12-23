@@ -8,7 +8,7 @@ from app.core.logger import logger
 from app.db.session import get_db
 from sqlalchemy import select
 from app.models import User
-from app.schemas.comomn import ajax_success
+from app.schemas.common import ajax_success
 
 # 创建一个路由对象(一个路由对象就代表一个接口)
 router = APIRouter()
